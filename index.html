@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trailtour 2026 SK · Feed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00e87a; --bg: #0d0d0f; --bg2: #161619; --bg3: #1e1e23;
+    --border: rgba(255,255,255,0.07); --border-h: rgba(255,255,255,0.15);
+    --text: #f0f0f0; --muted: #888; --muted2: #444;
+    --pink: #f472b6; --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 14px 20px; display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; z-index: 10;
+  }
+  .logo { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; }
+  .logo span { color: var(--green); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .btn-refresh {
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 6px 14px; border-radius: 8px; border: 1px solid var(--green);
+    background: transparent; color: var(--green); cursor: pointer; transition: all 0.15s;
+  }
+  .btn-refresh:hover { background: var(--green); color: #000; }
+  .btn-refresh:disabled { opacity: 0.4; cursor: default; }
+  .ext-link {
+    font-size: 12px; color: var(--muted); text-decoration: none;
+    border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; transition: all 0.2s;
+  }
+  .ext-link:hover { color: var(--text); border-color: var(--border-h); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border); border-bottom: 1px solid var(--border);
+  }
+  .stat { background: var(--bg2); padding: 14px 20px; text-align: center; }
+  .stat-num { font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700; color: var(--green); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .controls {
+    padding: 12px 16px; display: flex; gap: 8px; flex-wrap: wrap;
+    align-items: center; background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .search {
+    flex: 1; min-width: 160px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; color: var(--text);
+    font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  .search:focus { border-color: var(--green); }
+  .search::placeholder { color: var(--muted2); }
+  .filters { display: flex; gap: 5px; }
+  .fbtn {
+    font-size: 12px; font-family: 'DM Sans', sans-serif; padding: 5px 13px;
+    border-radius: 999px; border: 1px solid var(--border); background: transparent;
+    color: var(--muted); cursor: pointer; font-weight: 500; transition: all 0.15s;
+  }
+  .fbtn:hover { border-color: var(--border-h); color: var(--text); }
+  .fbtn.active { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
+
+  .feed { padding: 14px 16px; max-width: 760px; margin: 0 auto; }
+
+  .day-header { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; }
+  .day-date { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--green); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .day-count { font-size: 11px; background: var(--bg3); color: var(--muted); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .day-line { flex: 1; height: 1px; background: var(--border); }
+
+  .card {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 6px; text-decoration: none; color: inherit; transition: all 0.15s;
+  }
+  .card:hover { border-color: var(--border-h); background: var(--bg3); transform: translateX(2px); }
+
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; font-family: 'Space Mono', monospace;
+    flex-shrink: 0; border: 2px solid transparent;
+  }
+  .info { flex: 1; min-width: 0; }
+  .run-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .run-seg { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .run-club { font-size: 11px; color: var(--muted2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { text-align: right; flex-shrink: 0; }
+  .run-time { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+  .run-pts { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .run-pts b { color: var(--green); }
+
+  .status { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+  .status.loading { color: var(--green); }
+  .status.error { color: #f87171; }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .last-updated { font-size: 11px; color: var(--muted2); font-family: 'Space Mono', monospace; }
+
+  .days-selector { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .days-selector select {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">TRAIL<span>TOUR</span> · 2026 SK</div>
+  <div class="header-right">
+    <span class="last-updated" id="lastUpdated">—</span>
+    <button class="btn-refresh" id="btnRefresh" onclick="loadData()">↻ Refresh</button>
+    <a class="ext-link" href="https://www.trailtour.run/2026/sk/results" target="_blank">↗ trailtour.run</a>
+  </div>
+</div>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">logov</div></div>
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">bežcov</div></div>
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">dní</div></div>
+</div>
+
+<div class="controls">
+  <input class="search" id="searchBar" placeholder="Hľadaj bežca alebo etapu..." oninput="renderFeed()">
+  <div class="filters">
+    <button class="fbtn active" data-f="all" onclick="setFilter(this)">Všetci</button>
+    <button class="fbtn" data-f="M" onclick="setFilter(this)">Muži</button>
+    <button class="fbtn" data-f="F" onclick="setFilter(this)">Ženy</button>
+  </div>
+  <div class="days-selector">
+    Zobraziť
+    <select id="daysSelect" onchange="renderFeed()">
+      <option value="3">3 dni</option>
+      <option value="7">7 dní</option>
+      <option value="14">14 dní</option>
+      <option value="30">30 dní</option>
+      <option value="999">celú sezónu</option>
+    </select>
+  </div>
+</div>
+
+<div class="feed" id="feed">
+  <div class="status loading"><div class="spinner"></div><br>Načítavam dáta…</div>
+</div>
+
+<script>
+const PALETTE = ['#00e87a','#ff6b35','#3b82f6','#a78bfa','#f472b6','#fbbf24',
+                 '#34d399','#f87171','#60a5fa','#c084fc','#fb923c','#4ade80',
+                 '#e879f9','#38bdf8','#a3e635','#facc15'];
+const colorCache = {};
+let colorIdx = 0;
+function getColor(id) {
+  if (!colorCache[id]) colorCache[id] = PALETTE[(colorIdx++) % PALETTE.length];
+  return colorCache[id];
+}
+
+const DAYS_SK = ['ne','po','ut','st','št','pi','so'];
+const MON_SK  = ['jan','feb','mar','apr','máj','jún','júl','aug','sep','okt','nov','dec'];
+function fmtDate(d) {
+  const dt = new Date(d + 'T12:00:00');
+  return `${DAYS_SK[dt.getDay()]} ${dt.getDate()}. ${MON_SK[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+
+function ini(name) {
+  const p = name.replace(/[^\w\s]/g,'').split(/\s+/).filter(Boolean);
+  return ((p[0]?.[0]||'') + (p[1]?.[0]||'')).toUpperCase();
+}
+
+let allRuns = [];
+let activeFilter = 'all';
+
+function cutoffDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function extractRuns(data) {
+  const runs = [], seen = new Set();
+  for (const a of data.athletes) {
+    for (const seg of (a.segments || [])) {
+      for (const e of (seg.efforts || [])) {
+        const key = e.activityId + '|' + e.date + '|' + e.time;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        runs.push({
+          id: a.id, name: a.name, club: a.clubName || '—',
+          sex: a.sex, seg: seg.name,
+          date: e.date, time: e.time, pts: e.points,
+          url: e.activityUrl, color: getColor(a.id)
+        });
+      }
+    }
+  }
+  runs.sort((a,b) => b.date.localeCompare(a.date) || b.pts - a.pts);
+  return runs;
+}
+
+async function loadData() {
+  const btn = document.getElementById('btnRefresh');
+  btn.disabled = true;
+  btn.textContent = '↻ Načítavam…';
+  setStatus('loading', '<div class="spinner"></div><br>Sťahujem dáta…');
+
+  try {
+    const resp = await fetch('/api/data');
+    if (!resp.ok) throw new Error('API chyba: ' + resp.status);
+    const json = await resp.json();
+    if (!json.ok) throw new Error(json.error || 'Neznáma chyba');
+    allRuns = extractRuns(json.data);
+    const fetchedAt = new Date(json.fetchedAt);
+    document.getElementById('lastUpdated').textContent =
+      fetchedAt.toLocaleDateString('sk') + ' ' + fetchedAt.toLocaleTimeString('sk', {hour:'2-digit',minute:'2-digit'});
+    renderFeed();
+  } catch(err) {
+    setStatus('error', '⚠ ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ Refresh';
+  }
+}
+
+function setStatus(cls, html) {
+  document.getElementById('feed').innerHTML = `<div class="status ${cls}">${html}</div>`;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-num">—</div><div class="stat-label">logov</div></div>
+    <div class="stat"><div class="stat-num">—</div><div class="stat-label">bežcov</div></div>
+    <div class="stat"><div class="stat-num">—</div><div class="stat-label">dní</div></div>`;
+}
+
+function setFilter(btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.f;
+  renderFeed();
+}
+
+function renderFeed() {
+  const q = document.getElementById('searchBar').value.toLowerCase();
+  const days = parseInt(document.getElementById('daysSelect').value);
+  const cutoff = cutoffDate(days);
+
+  const runs = allRuns.filter(r => {
+    if (r.date < cutoff) return false;
+    if (activeFilter === 'M' && r.sex !== 'M') return false;
+    if (activeFilter === 'F' && r.sex !== 'F') return false;
+    if (q && !r.name.toLowerCase().includes(q) && !r.seg.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const athletes = new Set(runs.map(r => r.id)).size;
+  const uniqueDays = new Set(runs.map(r => r.date)).size;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-num">${runs.length}</div><div class="stat-label">logov</div></div>
+    <div class="stat"><div class="stat-num">${athletes}</div><div class="stat-label">bežcov</div></div>
+    <div class="stat"><div class="stat-num">${uniqueDays}</div><div class="stat-label">dní</div></div>`;
+
+  if (!runs.length) {
+    document.getElementById('feed').innerHTML = '<div class="status">Žiadne výsledky 🔍</div>';
+    return;
+  }
+
+  const groups = {};
+  for (const r of runs) (groups[r.date] = groups[r.date] || []).push(r);
+
+  document.getElementById('feed').innerHTML = Object.entries(groups).map(([date, dr]) => {
+    const cnt = dr.length;
+    const cards = dr.map(r => `
+      <a href="${r.url}" class="card" target="_blank">
+        <div class="avatar" style="background:${r.color}22;color:${r.color};border-color:${r.color}44">${ini(r.name)}</div>
+        <div class="info">
+          <div class="run-name"><span style="color:${r.sex==='F'?'var(--pink)':'var(--blue)'}">${r.sex==='F'?'♀':'♂'}</span> ${r.name}</div>
+          <div class="run-seg">📍 ${r.seg}</div>
+          <div class="run-club">${r.club}</div>
+        </div>
+        <div class="meta">
+          <div class="run-time">${r.time}</div>
+          <div class="run-pts"><b>${Math.round(r.pts)}</b> b.</div>
+        </div>
+      </a>`).join('');
+    return `
+      <div class="day-header">
+        <div class="day-date">${fmtDate(date)}</div>
+        <div class="day-count">${cnt} ${cnt===1?'beh':cnt<5?'behy':'behov'}</div>
+        <div class="day-line"></div>
+      </div>${cards}`;
+  }).join('');
+}
+
+loadData();
+</script>
+</body>
+</html>
